@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Login</title>
+    <style>
+        :root{
+            --bg:#f4f7fb;
+            --card:#ffffff;
+            --accent:#2563eb;
+            --muted:#6b7280;
+            --danger:#ef4444;
+            font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        }
+        html,body{height:100%;}
+        body{
+            margin:0;
+            background:linear-gradient(180deg,#eef2ff 0%,var(--bg) 100%);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:32px;
+            color:#111827;
+        }
+        .card{
+            background:var(--card);
+            width:100%;
+            max-width:420px;
+            border-radius:12px;
+            box-shadow:0 10px 30px rgba(15,23,42,0.08);
+            padding:28px;
+        }
+        h1{margin:0 0 8px;font-size:20px;}
+        p.lead{margin:0 0 20px;color:var(--muted);font-size:14px;}
+        .field{margin-bottom:14px;}
+        label{display:block;font-size:13px;margin-bottom:6px;}
+        input[type="text"],input[type="password"],input[type="email"]{
+            width:100%;
+            padding:10px 12px;
+            border:1px solid #e6e9ef;
+            border-radius:8px;
+            font-size:14px;
+            box-sizing:border-box;
+            transition:box-shadow .12s, border-color .12s;
+        }
+        input:focus{
+            outline:none;
+            border-color:rgba(37,99,235,0.4);
+            box-shadow:0 6px 18px rgba(59,130,246,0.08);
+        }
+        .row{display:flex;align-items:center;gap:12px;justify-content:space-between;}
+        .actions{display:flex;gap:12px;align-items:center;margin-top:6px;}
+        .btn{
+            padding:10px 14px;
+            background:var(--accent);
+            color:white;
+            border:none;
+            border-radius:8px;
+            cursor:pointer;
+            font-weight:600;
+        }
+        .btn.secondary{background:#f3f4f6;color:#111827;border:1px solid #e6e9ef;}
+        .muted{color:var(--muted);font-size:13px;}
+        .helper{display:flex;align-items:center;gap:8px;}
+        .error{color:var(--danger);font-size:13px;margin-top:6px;}
+        .show-pass{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px}
+        .remember{display:flex;align-items:center;gap:8px;}
+        .logo{width:40px;height:40px;border-radius:8px;background:linear-gradient(135deg,#7c3aed,#06b6d4);display:inline-flex;align-items:center;justify-content:center;color:white;font-weight:700;margin-bottom:16px}
+        @media (max-width:420px){body{padding:16px}}
+    </style>
+</head>
+<body>
+    <main class="card" role="main" aria-labelledby="loginTitle">
+        <div class="logo" aria-hidden="true">LP</div>
+        <h1 id="loginTitle">Sign in to your account</h1>
+        <p class="lead">Enter your credentials to access the dashboard.</p>
+
+        <form id="loginForm" novalidate>
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required aria-required="true" />
+                <div id="emailError" class="error" aria-live="polite" style="display:none"></div>
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <div style="display:flex;gap:8px;">
+                    <input id="password" name="password" type="password" autocomplete="current-password" required aria-required="true" style="flex:1" />
+                    <button type="button" class="show-pass" id="togglePass" aria-pressed="false" title="Show password">Show</button>
+                </div>
+                <div id="passError" class="error" aria-live="polite" style="display:none"></div>
+            </div>
+
+            <div class="row" style="margin-bottom:6px">
+                <label class="remember">
+                    <input id="remember" name="remember" type="checkbox" style="width:16px;height:16px" />
+                    <span class="muted">Remember me</span>
+                </label>
+                <a href="#" class="muted" id="forgot">Forgot password?</a>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn">Sign in</button>
+                <button type="button" class="btn secondary" id="demo">Use demo</button>
+            </div>
+
+            <p class="muted" style="margin-top:14px">By signing in you agree to the terms of service.</p>
+        </form>
+    </main>
+
+    <script>
+        // Simple client-side validation + demo behavior
+        const form = document.getElementById('loginForm');
+        const email = document.getElementById('email');
+        const password = document.getElementById('password');
+        const emailError = document.getElementById('emailError');
+        const passError = document.getElementById('passError');
+        const togglePass = document.getElementById('togglePass');
+        const remember = document.getElementById('remember');
+        const demo = document.getElementById('demo');
+
+        // Restore remembered email
+        document.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('login.email');
+            if (saved) {
+                email.value = saved;
+                remember.checked = true;
+            }
+        });
+
+        togglePass.addEventListener('click', () => {
+            const isHidden = password.type === 'password';
+            password.type = isHidden ? 'text' : 'password';
+            togglePass.textContent = isHidden ? 'Hide' : 'Show';
+            togglePass.setAttribute('aria-pressed', String(isHidden));
+        });
+
+        function validateEmail(v){
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            emailError.style.display = 'none';
+            passError.style.display = 'none';
+
+            let valid = true;
+            if (!email.value.trim() || !validateEmail(email.value.trim())) {
+                emailError.textContent = 'Please enter a valid email address.';
+                emailError.style.display = 'block';
+                valid = false;
+            }
+            if (!password.value || password.value.length < 6) {
+                passError.textContent = 'Password must be at least 6 characters.';
+                passError.style.display = 'block';
+                valid = false;
+            }
+
+            if (!valid) {
+                return;
+            }
+
+            // Remember email if requested (client-side only)
+            if (remember.checked) {
+                localStorage.setItem('login.email', email.value.trim());
+            } else {
+                localStorage.removeItem('login.email');
+            }
+
+            // Replace with real authentication call
+            // Example simulate success
+            console.log('Submitting', { email: email.value.trim() });
+            alert('Login successful (demo). Replace with real auth flow.');
+            form.reset();
+        });
+
+        demo.addEventListener('click', () => {
+            email.value = 'demo@example.com';
+            password.value = 'password123';
+            remember.checked = true;
+        });
+
+        // Simple keyboard accessibility: submit when Enter pressed in inputs
+        [email, password].forEach(input => {
+            input.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter') form.requestSubmit();
+            });
+        });
+    </script>
+</body>
+</html>
